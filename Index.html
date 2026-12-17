@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gang Construction - Labour Management</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f2f2f2}
+header{background:#ff6b00;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;font-size:13px}
+.box{background:#fff;margin:12px;padding:14px;border-radius:10px;box-shadow:0 2px 6px #0001}
+h3{margin:0 0 10px}
+input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{padding:10px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+.add{background:#ff6b00;color:#fff;width:100%;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:left}
+.present{background:#22c55e;color:#fff}
+.absent{background:#ef4444;color:#fff}
+.del{background:#fee2e2;color:#b91c1c}
+.total{font-size:18px;font-weight:bold;color:#16a34a}
+.top{display:flex;gap:8px}
+.top button{flex:1}
+</style>
+</head>
+<body>
+<header>
+<h1>🏗️ GANG CONSTRUCTION</h1>
+<p>Amona, Dewas | Labour Attendance & Salary</p>
+</header>
+<div class="box">
+<h3>➕ Naya Labour Add Karo</h3>
+<input id="name" placeholder="Labour ka Naam">
+<input id="phone" placeholder="Mobile Number">
+<input id="work" placeholder="Kaam - Ex: Mason / Labour">
+<input id="salary" type="number" placeholder="Per Day Salary - Ex: 500">
+<button class="add" onclick="addLabour()">Add Labour</button>
+</div>
+<div class="box">
+<h3>📅 Aaj Ki Date: <span id="today"></span></h3>
+<div class="top">
+<button onclick="markAll('Present')" style="background:#22c55e;color:#fff">Sab Present</button>
+<button onclick="markAll('Absent')" style="background:#ef4444;color:#fff">Sab Absent</button>
+</div>
+<p class="total">Aaj Ka Total Kharcha: ₹<span id="totalToday">0</span></p>
+</div>
+<div class="box">
+<h3>👷 Labour List</h3>
+<table>
+<tr><th>Naam</th><th>Kaam</th><th>Salary</th><th>Status</th><th></th></tr>
+<tbody id="list"></tbody>
+</table>
+</div>
+<script>
+let labours = JSON.parse(localStorage.getItem('gangLabours') || '[]');
+document.getElementById('today').innerText = new Date().toLocaleDateString('hi-IN');
+function addLabour(){
+ let n=document.getElementById('name').value;
+ let p=document.getElementById('phone').value;
+ let w=document.getElementById('work').value;
+ let s=document.getElementById('salary').value;
+ if(!n || !s){alert('Naam aur Salary to dalo bhai');return;}
+ labours.push({name:n,phone:p,work:w,salary:Number(s),status:'Present'});
+ save(); render();
+ document.getElementById('name').value='';document.getElementById('phone').value='';document.getElementById('work').value='';document.getElementById('salary').value='';
+}
+function render(){
+ let html=''; let total=0, pres=0;
+ labours.forEach((l,i)=>{
+  if(l.status=='Present'){total+=l.salary; pres++;}
+  html+=`<tr><td><b>${l.name}</b><br><small>${l.phone}</small></td><td>${l.work}</td><td>₹${l.salary}</td><td><button class="${l.status=='Present'?'present':'absent'}" onclick="toggle(${i})">${l.status}</button></td><td><button class="del" onclick="removeLabour(${i})">X</button></td></tr>`;
+ });
+ document.getElementById('list').innerHTML=html || '<tr><td colspan="5">Koi labour nahi hai, upar se add karo</td></tr>';
+ document.getElementById('totalToday').innerText=total;
+}
+function toggle(i){ labours[i].status = labours[i].status=='Present'?'Absent':'Present'; save(); render(); }
+function removeLabour(i){ if(confirm('Delete karna hai?')){labours.splice(i,1);save();render();} }
+function markAll(s){ labours.forEach(l=>l.status=s); save(); render(); }
+function save(){ localStorage.setItem('gangLabours', JSON.stringify(labours)); }
+render();
+</script>
+</body>
+</html>
